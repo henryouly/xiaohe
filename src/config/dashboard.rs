@@ -95,20 +95,24 @@ impl DashboardConfig {
         Self {
             widgets: vec![
                 DashboardWidget {
+                    id: "default-states".into(),
+                    title: None,
+                    size: WidgetSize::Md,
+                    config: WidgetConfig::EntityList {
+                        area_id: None,
+                        domain: None,
+                        entity_ids: vec![],
+                    },
+                },
+                DashboardWidget {
                     id: "default-weather".into(),
                     title: None,
-                    size: WidgetSize::Lg,
+                    size: WidgetSize::Md,
                     config: WidgetConfig::Weather { prefix: None },
                 },
                 DashboardWidget {
-                    id: "default-system-status".into(),
-                    title: Some("System Overview".into()),
-                    size: WidgetSize::Lg,
-                    config: WidgetConfig::SystemStatus {},
-                },
-                DashboardWidget {
                     id: "default-all-areas".into(),
-                    title: Some("Devices & Sensors".into()),
+                    title: Some("Devices & Controls".into()),
                     size: WidgetSize::Lg,
                     config: WidgetConfig::AreaGroup { area_id: None },
                 },

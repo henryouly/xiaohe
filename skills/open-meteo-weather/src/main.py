@@ -60,6 +60,33 @@ def describe_wmo_code(code: int) -> tuple[str, str]:
     return WMO_CODES.get(int(code), (f"Weather code {code}", "cloud"))
 
 
+_CARDINALS = [
+    "N", "N-NE", "NE", "E-NE", "E", "E-SE", "SE", "S-SE",
+    "S", "S-SW", "SW", "W-SW", "W", "W-NW", "NW", "N-NW",
+]
+
+
+def degrees_to_cardinal(deg: float) -> str:
+    idx = int((deg % 360.0) / 22.5 + 0.5) % 16
+    return _CARDINALS[idx]
+
+
+def _iso_time_hhmm(raw: str | None) -> str | None:
+    if not raw or "T" not in raw:
+        return None
+    return raw.split("T", 1)[1][:5]
+
+
+def _weekday_short(iso_date: str) -> str:
+    from datetime import date
+
+    try:
+        d = date.fromisoformat(iso_date[:10])
+        return d.strftime("%a").upper()
+    except ValueError:
+        return iso_date[:3].upper()
+
+
 @dataclass
 class WeatherSnapshot:
     temperature_c: float
@@ -72,6 +99,39 @@ class WeatherSnapshot:
     is_day: bool
     location_name: str
     source: str
+    pressure_hpa: float | None = None
+    wind_direction_deg: float | None = None
+    wind_direction: str | None = None
+    uv_index: float | None = None
+    sunrise: str | None = None
+    sunset: str | None = None
+    forecast: list[dict[str, Any]] | None = None
+
+
+def _build_meta(snap: WeatherSnapshot) -> dict[str, Any]:
+    meta: dict[str, Any] = {
+        "location": snap.location_name,
+        "wmo_code": snap.wmo_code,
+        "condition": snap.condition,
+        "icon": snap.icon,
+        "is_day": snap.is_day,
+        "provider": snap.source,
+    }
+    if snap.pressure_hpa is not None:
+        meta["pressure_hpa"] = snap.pressure_hpa
+    if snap.wind_direction_deg is not None:
+        meta["wind_direction_deg"] = snap.wind_direction_deg
+    if snap.wind_direction is not None:
+        meta["wind_direction"] = snap.wind_direction
+    if snap.uv_index is not None:
+        meta["uv_index"] = snap.uv_index
+    if snap.sunrise is not None:
+        meta["sunrise"] = snap.sunrise
+    if snap.sunset is not None:
+        meta["sunset"] = snap.sunset
+    if snap.forecast:
+        meta["forecast"] = snap.forecast
+    return meta
 
 
 def fetch_open_meteo(
@@ -86,9 +146,15 @@ def fetch_open_meteo(
             "latitude": f"{latitude:.4f}",
             "longitude": f"{longitude:.4f}",
             "current": (
-                "temperature_2m,relative_humidity_2m,"
-                "apparent_temperature,is_day,weather_code,wind_speed_10m"
+                "temperature_2m,relative_humidity_2m,apparent_temperature,"
+                "is_day,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure"
             ),
+            "daily": (
+                "weather_code,temperature_2m_max,temperature_2m_min,"
+                "precipitation_sum,uv_index_max,sunrise,sunset,"
+                "wind_speed_10m_max,wind_direction_10m_dominant"
+            ),
+            "forecast_days": "6",
             "timezone": "auto",
         }
     )
@@ -103,8 +169,63 @@ def fetch_open_meteo(
         payload = json.loads(resp.read().decode("utf-8"))
 
     current = payload.get("current") or {}
+    daily = payload.get("daily") or {}
     wmo_code = int(current.get("weather_code", 0))
     condition, icon = describe_wmo_code(wmo_code)
+
+    pressure_raw = current.get("surface_pressure")
+    pressure_hpa = round(float(pressure_raw), 0) if pressure_raw is not None else None
+
+    wind_dir_raw = current.get("wind_direction_10m")
+    wind_dir_deg = round(float(wind_dir_raw), 0) if wind_dir_raw is not None else None
+    wind_dir = degrees_to_cardinal(wind_dir_deg) if wind_dir_deg is not None else None
+
+    times = daily.get("time") or []
+    uv_list = daily.get("uv_index_max") or []
+    sunrises = daily.get("sunrise") or []
+    sunsets = daily.get("sunset") or []
+    d_codes = daily.get("weather_code") or []
+    d_max = daily.get("temperature_2m_max") or []
+    d_min = daily.get("temperature_2m_min") or []
+    d_precip = daily.get("precipitation_sum") or []
+    d_wind = daily.get("wind_speed_10m_max") or []
+    d_wdir = daily.get("wind_direction_10m_dominant") or []
+
+    uv_index = (
+        round(float(uv_list[0]), 1)
+        if uv_list and uv_list[0] is not None
+        else None
+    )
+    sunrise = _iso_time_hhmm(sunrises[0]) if sunrises else None
+    sunset = _iso_time_hhmm(sunsets[0]) if sunsets else None
+
+    forecast: list[dict[str, Any]] = []
+    for i, iso_date in enumerate(times[:6]):
+        if i >= len(d_max) or i >= len(d_min):
+            break
+        f_code = int(d_codes[i]) if i < len(d_codes) and d_codes[i] is not None else 0
+        _, f_icon = describe_wmo_code(f_code)
+        entry: dict[str, Any] = {
+            "day": _weekday_short(str(iso_date)),
+            "date": str(iso_date),
+            "temp_max": round(float(d_max[i]), 1),
+            "temp_min": round(float(d_min[i]), 1),
+            "precipitation_mm": round(
+                float(d_precip[i]) if i < len(d_precip) and d_precip[i] is not None else 0.0,
+                1,
+            ),
+            "icon": f_icon,
+            "wind_speed_kmh": round(
+                float(d_wind[i]) if i < len(d_wind) and d_wind[i] is not None else 0.0,
+                0,
+            ),
+            "wind_direction_deg": round(
+                float(d_wdir[i]) if i < len(d_wdir) and d_wdir[i] is not None else 0.0,
+                0,
+            ),
+        }
+        forecast.append(entry)
+
     return WeatherSnapshot(
         temperature_c=round(float(current["temperature_2m"]), 1),
         apparent_temp_c=round(
@@ -118,6 +239,13 @@ def fetch_open_meteo(
         is_day=bool(current.get("is_day", 1)),
         location_name=location_name,
         source="open-meteo",
+        pressure_hpa=pressure_hpa,
+        wind_direction_deg=wind_dir_deg,
+        wind_direction=wind_dir,
+        uv_index=uv_index,
+        sunrise=sunrise,
+        sunset=sunset,
+        forecast=forecast or None,
     )
 
 
@@ -137,6 +265,14 @@ class DemoWeatherBackend:
         temp, apparent, hum, wind, code, is_day = samples[self._tick % len(samples)]
         self._tick += 1
         condition, icon = describe_wmo_code(code)
+        demo_forecast = [
+            {"day": "WED", "date": "2026-12-03", "temp_max": 23.2, "temp_min": 14.1, "precipitation_mm": 0.0, "icon": "cloud-sun", "wind_speed_kmh": 7, "wind_direction_deg": 45},
+            {"day": "THU", "date": "2026-12-04", "temp_max": 21.8, "temp_min": 13.5, "precipitation_mm": 6.4, "icon": "rain", "wind_speed_kmh": 18, "wind_direction_deg": 135},
+            {"day": "FRI", "date": "2026-12-05", "temp_max": 19.6, "temp_min": 11.2, "precipitation_mm": 0.8, "icon": "rain", "wind_speed_kmh": 15, "wind_direction_deg": 180},
+            {"day": "SAT", "date": "2026-12-06", "temp_max": 22.9, "temp_min": 12.0, "precipitation_mm": 0.0, "icon": "sun", "wind_speed_kmh": 10, "wind_direction_deg": 135},
+            {"day": "SUN", "date": "2026-12-07", "temp_max": 21.3, "temp_min": 11.8, "precipitation_mm": 0.0, "icon": "sun", "wind_speed_kmh": 9, "wind_direction_deg": 150},
+            {"day": "MON", "date": "2026-12-08", "temp_max": 20.5, "temp_min": 10.4, "precipitation_mm": 0.0, "icon": "cloud-sun", "wind_speed_kmh": 14, "wind_direction_deg": 135},
+        ]
         return WeatherSnapshot(
             temperature_c=temp,
             apparent_temp_c=apparent,
@@ -148,6 +284,13 @@ class DemoWeatherBackend:
             is_day=is_day,
             location_name=self._location_name,
             source="demo",
+            pressure_hpa=1016.0,
+            wind_direction_deg=205.0,
+            wind_direction="S-SW",
+            uv_index=2.0,
+            sunrise="07:06",
+            sunset="16:49",
+            forecast=demo_forecast,
         )
 
 
@@ -168,14 +311,7 @@ async def _fetch_snapshot() -> WeatherSnapshot:
 
 
 async def _emit_snapshot(snap: WeatherSnapshot) -> None:
-    meta = {
-        "location": snap.location_name,
-        "wmo_code": snap.wmo_code,
-        "condition": snap.condition,
-        "icon": snap.icon,
-        "is_day": snap.is_day,
-        "provider": snap.source,
-    }
+    meta = _build_meta(snap)
     await app.emit_state(
         "sensor.weather_temperature",
         {
@@ -253,14 +389,7 @@ async def handle_init(config: dict[str, Any], _secrets: dict[str, str]) -> None:
         )
         snap = DemoWeatherBackend(loc).fetch()
 
-    meta = {
-        "location": snap.location_name,
-        "wmo_code": snap.wmo_code,
-        "condition": snap.condition,
-        "icon": snap.icon,
-        "is_day": snap.is_day,
-        "provider": snap.source,
-    }
+    meta = _build_meta(snap)
     await app.register_entities(
         device={
             "id": "open_meteo_weather",

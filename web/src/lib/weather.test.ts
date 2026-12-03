@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { EntityRecord } from "./api.ts";
-import { extractWeatherData } from "./weather.ts";
+import {
+  buildForecastChartGeometry,
+  extractWeatherData,
+} from "./weather.ts";
 
 function makeSensor(
   id: string,
@@ -75,4 +78,40 @@ test("extractWeatherData aggregates weather sensor entities and metadata", () =>
   assert.equal(data.icon, "rain");
   assert.equal(data.location, "Shanghai");
   assert.equal(data.lastUpdatedAt, 2200);
+});
+
+test("buildForecastChartGeometry maps 6-day high/low lines and precipitation bars", () => {
+  assert.equal(buildForecastChartGeometry([], 420, 148), null);
+  const geom = buildForecastChartGeometry(
+    [
+      {
+        day: "WED",
+        date: "2026-12-03",
+        tempMax: 14.8,
+        tempMin: 10.1,
+        precipitationMm: 0,
+        icon: "cloud-sun",
+        windSpeedKmh: 7,
+        windDirectionDeg: 45,
+      },
+      {
+        day: "THU",
+        date: "2026-12-04",
+        tempMax: 14.1,
+        tempMin: 7.8,
+        precipitationMm: 6.9,
+        icon: "rain",
+        windSpeedKmh: 18,
+        windDirectionDeg: 135,
+      },
+    ],
+    420,
+    148,
+  );
+  assert.ok(geom);
+  assert.equal(geom.nodes.length, 2);
+  assert.equal(geom.nodes[0].precipH, 0);
+  assert.ok(geom.nodes[1].precipH > 0);
+  assert.ok(geom.maxLinePath.startsWith("M "));
+  assert.ok(geom.minLinePath.startsWith("M "));
 });

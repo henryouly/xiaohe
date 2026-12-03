@@ -53,16 +53,16 @@ export const SystemStatusWidget: Component<{
   });
 
   return (
-    <div class="h-full rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+    <div class="h-full rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs text-slate-900">
       <div class="flex items-center justify-between gap-2">
-        <div class="text-sm font-semibold text-white">
+        <div class="text-sm font-semibold text-slate-900">
           {props.config.title || "System Overview"}
         </div>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-950/70 px-2.5 py-0.5 text-[11px] text-slate-300">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-600">
           <span
             class={`h-2 w-2 rounded-full ${
               store.sseStatus() === "connected"
-                ? "bg-emerald-400"
+                ? "bg-emerald-500"
                 : "bg-amber-400 animate-pulse"
             }`}
           />
@@ -71,23 +71,19 @@ export const SystemStatusWidget: Component<{
       </div>
 
       <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">
-            Online Entities
-          </div>
-          <div class="mt-1 flex items-baseline gap-1.5">
-            <span class="text-2xl font-bold text-emerald-300 tabular-nums">
+        <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+          <div class="text-[11px] text-slate-500">Online Entities</div>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span class="text-2xl font-normal text-slate-900 tabular-nums">
               {stats().online}
             </span>
-            <span class="text-xs text-slate-500">/ {stats().total}</span>
+            <span class="text-xs text-slate-400">/ {stats().total}</span>
           </div>
         </div>
 
-        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">
-            Areas
-          </div>
-          <div class="mt-1 text-2xl font-bold text-white tabular-nums">
+        <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+          <div class="text-[11px] text-slate-500">Areas</div>
+          <div class="mt-1 text-2xl font-normal text-slate-900 tabular-nums">
             {store.areas().length}
           </div>
         </div>
@@ -95,11 +91,9 @@ export const SystemStatusWidget: Component<{
         <Show
           when={skillsSummary()}
           fallback={
-            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <div class="text-[10px] uppercase tracking-wider text-slate-400">
-                Offline
-              </div>
-              <div class="mt-1 text-2xl font-bold text-slate-300 tabular-nums">
+            <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div class="text-[11px] text-slate-500">Offline</div>
+              <div class="mt-1 text-2xl font-normal text-slate-900 tabular-nums">
                 {stats().offline}
               </div>
             </div>
@@ -108,16 +102,14 @@ export const SystemStatusWidget: Component<{
           {(sk) => (
             <A
               href="/skills"
-              class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 transition hover:border-slate-700"
+              class="rounded-xl border border-slate-100 bg-slate-50/80 p-3 transition hover:border-slate-200 hover:bg-slate-100/80"
             >
-              <div class="text-[10px] uppercase tracking-wider text-slate-400">
-                Skills Running
-              </div>
-              <div class="mt-1 flex items-baseline gap-1.5">
-                <span class="text-2xl font-bold text-sky-300 tabular-nums">
+              <div class="text-[11px] text-slate-500">Skills Running</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="text-2xl font-normal text-[#44739e] tabular-nums">
                   {sk().running}
                 </span>
-                <span class="text-xs text-slate-500">/ {sk().total}</span>
+                <span class="text-xs text-slate-400">/ {sk().total}</span>
               </div>
             </A>
           )}
@@ -126,11 +118,9 @@ export const SystemStatusWidget: Component<{
         <Show
           when={autosSummary()}
           fallback={
-            <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-              <div class="text-[10px] uppercase tracking-wider text-slate-400">
-                Role
-              </div>
-              <div class="mt-1 text-lg font-semibold capitalize text-white">
+            <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+              <div class="text-[11px] text-slate-500">Role</div>
+              <div class="mt-1 text-lg font-medium capitalize text-slate-900">
                 {store.user()?.role ?? "—"}
               </div>
             </div>
@@ -139,16 +129,14 @@ export const SystemStatusWidget: Component<{
           {(au) => (
             <A
               href="/automations"
-              class="rounded-xl border border-slate-800 bg-slate-950/60 p-3 transition hover:border-slate-700"
+              class="rounded-xl border border-slate-100 bg-slate-50/80 p-3 transition hover:border-slate-200 hover:bg-slate-100/80"
             >
-              <div class="text-[10px] uppercase tracking-wider text-slate-400">
-                Automations
-              </div>
-              <div class="mt-1 flex items-baseline gap-1.5">
-                <span class="text-2xl font-bold text-amber-300 tabular-nums">
+              <div class="text-[11px] text-slate-500">Automations</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="text-2xl font-normal text-amber-600 tabular-nums">
                   {au().enabled}
                 </span>
-                <span class="text-xs text-slate-500">/ {au().total}</span>
+                <span class="text-xs text-slate-400">/ {au().total}</span>
               </div>
             </A>
           )}

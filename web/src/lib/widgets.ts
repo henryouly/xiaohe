@@ -236,3 +236,19 @@ export function buildSparklineGeometry(
     latest: values[values.length - 1],
   };
 }
+
+export function formatRelativeTime(
+  epochSecs: number,
+  nowSecs = Math.floor(Date.now() / 1000),
+): string {
+  if (!epochSecs || epochSecs <= 0) return "Just now";
+  const diff = Math.max(0, nowSecs - epochSecs);
+  if (diff < 45) return "Just now";
+  const mins = Math.round(diff / 60);
+  if (mins < 60) return `${mins} minute${mins === 1 ? "" : "s"} ago`;
+  const hours = Math.round(diff / 3600);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.round(diff / 86400);
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+

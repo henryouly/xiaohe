@@ -16,11 +16,11 @@ import { useXiaohe } from "../../lib/store";
 import { buildSparklineGeometry } from "../../lib/widgets";
 
 const STROKE_COLOR: Record<WidgetAccent, string> = {
-  emerald: "#34d399",
-  sky: "#38bdf8",
-  amber: "#fbbf24",
-  rose: "#fb7185",
-  violet: "#a78bfa",
+  emerald: "#10b981",
+  sky: "#44739e",
+  amber: "#f59e0b",
+  rose: "#e11d48",
+  violet: "#7c3aed",
 };
 
 export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
@@ -70,7 +70,6 @@ export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
     };
   });
 
-  // Append live SSE numeric reading onto the tail for real-time feedback
   const livePoints = createMemo<NumericPoint[]>(() => {
     const base = points();
     const e = entity();
@@ -85,7 +84,7 @@ export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
     return [...base, { ts, avg: val, min: val, max: val }];
   });
 
-  const geom = createMemo(() => buildSparklineGeometry(livePoints(), 320, 72));
+  const geom = createMemo(() => buildSparklineGeometry(livePoints(), 320, 76));
   const resolvedUnit = () => {
     const e = entity();
     if (e && e.state.domain === "sensor" && e.state.unit) return e.state.unit;
@@ -95,24 +94,24 @@ export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
   const gradId = () => `spark-grad-${props.config.id}`;
 
   return (
-    <div class="h-full rounded-2xl border border-slate-800 bg-slate-900/80 p-5 flex flex-col justify-between gap-3">
+    <div class="h-full rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs text-slate-900 flex flex-col justify-between gap-3">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <div class="truncate text-sm font-semibold text-white">
+          <div class="truncate text-sm font-medium text-slate-900">
             {props.config.title || entity()?.name || props.config.entity_id}
           </div>
-          <div class="truncate text-[11px] font-mono text-slate-500">
-            {props.config.entity_id} · last {windowHours()}h
+          <div class="truncate text-xs text-slate-500">
+            Last {windowHours()}h
           </div>
         </div>
         <div class="flex items-baseline gap-1 shrink-0">
           <Show when={geom()}>
             {(g) => (
               <>
-                <span class="text-xl font-bold text-white tabular-nums">
+                <span class="text-2xl font-normal text-slate-900 tabular-nums">
                   {g().latest.toFixed(1)}
                 </span>
-                <span class="text-xs text-slate-400">{resolvedUnit()}</span>
+                <span class="text-xs text-slate-500">{resolvedUnit()}</span>
               </>
             )}
           </Show>
@@ -122,7 +121,7 @@ export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
       <Show
         when={!loading() && geom()}
         fallback={
-          <div class="flex h-[72px] items-center justify-center rounded-xl border border-dashed border-slate-800 text-xs text-slate-500">
+          <div class="flex h-[76px] items-center justify-center rounded-xl border border-dashed border-slate-200 text-xs text-slate-400">
             {loading()
               ? "Loading telemetry…"
               : "No numeric history points yet"}
@@ -132,8 +131,8 @@ export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
         {(g) => (
           <div>
             <svg
-              viewBox="0 0 320 72"
-              class="h-[72px] w-full overflow-visible"
+              viewBox="0 0 320 76"
+              class="h-[76px] w-full overflow-visible"
               preserveAspectRatio="none"
             >
               <defs>
@@ -141,7 +140,7 @@ export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
                   <stop
                     offset="0%"
                     stop-color={STROKE_COLOR[accent()]}
-                    stop-opacity="0.32"
+                    stop-opacity="0.22"
                   />
                   <stop
                     offset="100%"
@@ -160,15 +159,15 @@ export const SparklineWidget: Component<{ config: SparklineWidgetConfig }> = (
                 stroke-linejoin="round"
               />
             </svg>
-            <div class="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-              <span>
+            <div class="mt-1.5 flex items-center justify-between text-xs text-slate-500">
+              <span class="tabular-nums">
                 Min {g().min.toFixed(1)}
                 {resolvedUnit()} · Max {g().max.toFixed(1)}
                 {resolvedUnit()}
               </span>
               <A
                 href={`/history?entity=${encodeURIComponent(props.config.entity_id)}`}
-                class="text-sky-300 hover:text-sky-200"
+                class="text-[#44739e] font-medium hover:underline"
               >
                 Full chart →
               </A>

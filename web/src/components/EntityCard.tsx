@@ -7,6 +7,7 @@ import {
   type EntityRecord,
 } from "../lib/api";
 import { useXiaohe } from "../lib/store";
+import { formatRelativeTime } from "../lib/widgets";
 
 const CLIMATE_MODES: ClimateMode[] = [
   "off",
@@ -53,35 +54,35 @@ export const EntityCard: Component<{
 
   return (
     <div
-      class={`h-full rounded-2xl border p-4 transition ${
+      class={`h-full rounded-xl border p-4 transition text-slate-900 ${
         isOffline()
-          ? "border-slate-800/70 bg-slate-900/40 opacity-70"
-          : "border-slate-800 bg-slate-900/80 hover:border-slate-700"
+          ? "border-slate-200/70 bg-slate-50/70 opacity-70"
+          : "border-slate-200/90 bg-white shadow-xs hover:border-slate-300"
       }`}
     >
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <div class="truncate text-sm font-semibold text-white">
+          <div class="truncate text-sm font-medium text-slate-900">
             {props.titleOverride || props.entity.name}
           </div>
-          <div class="truncate text-[11px] font-mono text-slate-500">
-            {props.entity.entity_id}
+          <div class="truncate text-xs text-slate-500">
+            {formatRelativeTime(props.entity.last_changed_at)}
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <span
             class={`inline-block h-2 w-2 rounded-full ${
               props.entity.availability === "online"
-                ? "bg-emerald-400"
+                ? "bg-emerald-500"
                 : props.entity.availability === "offline"
-                  ? "bg-rose-400"
-                  : "bg-slate-500"
+                  ? "bg-rose-500"
+                  : "bg-slate-400"
             }`}
             title={props.entity.availability}
           />
           <A
             href={`/history?entity=${encodeURIComponent(props.entity.entity_id)}`}
-            class="rounded-md bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-700 hover:text-white"
+            class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-200 hover:text-slate-900"
           >
             History
           </A>
@@ -89,7 +90,7 @@ export const EntityCard: Component<{
       </div>
 
       {/* Domain-specific controls */}
-      <div class="mt-4">
+      <div class="mt-3.5">
         {/* LIGHT */}
         <Show when={props.entity.state.domain === "light"}>
           {(() => {
@@ -101,7 +102,7 @@ export const EntityCard: Component<{
             return (
               <div class="space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs text-slate-400">
+                  <span class="text-xs text-slate-500">
                     {st().on ? "On" : "Off"}
                     {st().brightness !== undefined ? ` · ${st().brightness}%` : ""}
                   </span>
@@ -114,14 +115,14 @@ export const EntityCard: Component<{
                     class={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
                       st().on
                         ? "bg-amber-400 text-slate-950 hover:bg-amber-300"
-                        : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     } disabled:opacity-50`}
                   >
                     {st().on ? "ON" : "OFF"}
                   </button>
                 </div>
                 <label class="block">
-                  <div class="mb-1 flex justify-between text-[11px] text-slate-400">
+                  <div class="mb-1 flex justify-between text-[11px] text-slate-500">
                     <span>Brightness</span>
                     <span>{st().brightness ?? (st().on ? 100 : 0)}%</span>
                   </div>
@@ -136,11 +137,11 @@ export const EntityCard: Component<{
                         brightness: Number(e.currentTarget.value),
                       })
                     }
-                    class="w-full accent-amber-400"
+                    class="w-full accent-amber-500"
                   />
                 </label>
                 <label class="block">
-                  <div class="mb-1 flex justify-between text-[11px] text-slate-400">
+                  <div class="mb-1 flex justify-between text-[11px] text-slate-500">
                     <span>Color Temp</span>
                     <span>{st().color_temp_k ?? 4000} K</span>
                   </div>
@@ -156,7 +157,7 @@ export const EntityCard: Component<{
                         color_temp_k: Number(e.currentTarget.value),
                       })
                     }
-                    class="w-full accent-sky-400"
+                    class="w-full accent-[#44739e]"
                   />
                 </label>
               </div>
@@ -174,8 +175,8 @@ export const EntityCard: Component<{
               >;
             return (
               <div class="flex items-center justify-between">
-                <span class="text-sm text-slate-300">
-                  {st().on ? "Active" : "Off"}
+                <span class="text-sm text-slate-600">
+                  {st().on ? "On" : "Off"}
                 </span>
                 <button
                   type="button"
@@ -183,10 +184,10 @@ export const EntityCard: Component<{
                   onClick={() =>
                     void sendCommand(st().on ? "turn_off" : "turn_on")
                   }
-                  class={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                  class={`rounded-full px-4 py-1 text-xs font-semibold transition ${
                     st().on
-                      ? "bg-emerald-400 text-slate-950 hover:bg-emerald-300"
-                      : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                      ? "bg-[#44739e] text-white hover:bg-[#365f85]"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   } disabled:opacity-50`}
                 >
                   {st().on ? "ON" : "OFF"}
@@ -209,12 +210,12 @@ export const EntityCard: Component<{
               <div class="space-y-3">
                 <div class="flex items-center justify-between">
                   <div>
-                    <div class="text-2xl font-semibold text-white">
+                    <div class="text-2xl font-normal text-slate-900 tabular-nums">
                       {target().toFixed(1)}°C
                     </div>
                     <Show when={st().current_temp_c !== undefined}>
-                      <div class="text-xs text-slate-400">
-                        Current: {st().current_temp_c?.toFixed(1)}°C
+                      <div class="text-xs text-slate-500">
+                        Currently: {st().current_temp_c?.toFixed(1)}°C
                       </div>
                     </Show>
                   </div>
@@ -227,7 +228,7 @@ export const EntityCard: Component<{
                           target_temp_c: Number((target() - 0.5).toFixed(1)),
                         })
                       }
-                      class="h-8 w-8 rounded-lg border border-slate-700 bg-slate-800 text-sm font-bold text-white hover:bg-slate-700 disabled:opacity-50"
+                      class="h-8 w-8 rounded-lg border border-slate-200 bg-slate-50 text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                     >
                       −
                     </button>
@@ -239,7 +240,7 @@ export const EntityCard: Component<{
                           target_temp_c: Number((target() + 0.5).toFixed(1)),
                         })
                       }
-                      class="h-8 w-8 rounded-lg border border-slate-700 bg-slate-800 text-sm font-bold text-white hover:bg-slate-700 disabled:opacity-50"
+                      class="h-8 w-8 rounded-lg border border-slate-200 bg-slate-50 text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                     >
                       +
                     </button>
@@ -254,8 +255,8 @@ export const EntityCard: Component<{
                         onClick={() => void sendCommand("set_mode", { mode })}
                         class={`rounded-md px-2 py-1 text-[11px] capitalize transition ${
                           st().mode === mode
-                            ? "bg-sky-500 text-slate-950 font-semibold"
-                            : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                            ? "bg-[#44739e] text-white font-semibold"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                         } disabled:opacity-50`}
                       >
                         {mode.replace("_", " ")}
@@ -277,75 +278,73 @@ export const EntityCard: Component<{
                 { domain: "lock" }
               >;
             return (
-              <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                  <span
-                    class={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                      st().state === "locked"
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : st().state === "jammed"
-                          ? "bg-rose-500/20 text-rose-300"
-                          : "bg-amber-500/20 text-amber-300"
-                    }`}
-                  >
-                    {st().state}
-                  </span>
+              <div class="flex items-center justify-between">
+                <span
+                  class={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                    st().state === "locked"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : st().state === "jammed"
+                        ? "bg-rose-100 text-rose-700"
+                        : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  {st().state}
+                </span>
 
+                <Show
+                  when={!isGuestLockBlocked()}
+                  fallback={
+                    <span class="text-xs text-slate-400">
+                      Restricted for Guest
+                    </span>
+                  }
+                >
                   <Show
-                    when={!isGuestLockBlocked()}
+                    when={st().state === "locked"}
                     fallback={
-                      <span class="text-xs text-slate-500">
-                        Restricted for Guest
-                      </span>
+                      <button
+                        type="button"
+                        disabled={busy() || isOffline()}
+                        onClick={() => void sendCommand("lock")}
+                        class="rounded-lg bg-[#44739e] px-3 py-1 text-xs font-semibold text-white hover:bg-[#365f85] disabled:opacity-50"
+                      >
+                        Lock
+                      </button>
                     }
                   >
                     <Show
-                      when={st().state === "locked"}
+                      when={confirmUnlock()}
                       fallback={
                         <button
                           type="button"
                           disabled={busy() || isOffline()}
-                          onClick={() => void sendCommand("lock")}
-                          class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                          onClick={() => setConfirmUnlock(true)}
+                          class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
                         >
-                          Lock
+                          Unlock…
                         </button>
                       }
                     >
-                      <Show
-                        when={confirmUnlock()}
-                        fallback={
-                          <button
-                            type="button"
-                            disabled={busy() || isOffline()}
-                            onClick={() => setConfirmUnlock(true)}
-                            class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 disabled:opacity-50"
-                          >
-                            Unlock…
-                          </button>
-                        }
-                      >
-                        <div class="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={busy()}
-                            onClick={() => void sendCommand("unlock")}
-                            class="rounded-lg bg-rose-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-400"
-                          >
-                            Confirm
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmUnlock(false)}
-                            class="rounded-lg border border-slate-700 px-2 py-1 text-xs text-slate-300"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </Show>
+                      <div class="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busy()}
+                          onClick={() => void sendCommand("unlock")}
+                          class="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-500"
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmUnlock(false)}
+                          class="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600"
+                        >
+                          Cancel
+                        </button>
+                      </div>
                     </Show>
                   </Show>
-                </div>
+                </Show>
               </div>
             );
           })()}
@@ -361,7 +360,7 @@ export const EntityCard: Component<{
               >;
             return (
               <div class="space-y-2.5">
-                <div class="flex items-center justify-between text-xs text-slate-400">
+                <div class="flex items-center justify-between text-xs text-slate-500">
                   <span class="capitalize">{st().state}</span>
                   <Show when={st().position !== undefined}>
                     <span>{st().position}%</span>
@@ -372,7 +371,7 @@ export const EntityCard: Component<{
                     type="button"
                     disabled={busy() || isOffline()}
                     onClick={() => void sendCommand("open")}
-                    class="rounded-lg bg-slate-800 py-1.5 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                    class="rounded-lg bg-slate-100 py-1.5 text-xs text-slate-700 hover:bg-slate-200 disabled:opacity-50"
                   >
                     Open
                   </button>
@@ -380,7 +379,7 @@ export const EntityCard: Component<{
                     type="button"
                     disabled={busy() || isOffline()}
                     onClick={() => void sendCommand("stop")}
-                    class="rounded-lg bg-slate-800 py-1.5 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                    class="rounded-lg bg-slate-100 py-1.5 text-xs text-slate-700 hover:bg-slate-200 disabled:opacity-50"
                   >
                     Stop
                   </button>
@@ -388,7 +387,7 @@ export const EntityCard: Component<{
                     type="button"
                     disabled={busy() || isOffline()}
                     onClick={() => void sendCommand("close")}
-                    class="rounded-lg bg-slate-800 py-1.5 text-xs text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                    class="rounded-lg bg-slate-100 py-1.5 text-xs text-slate-700 hover:bg-slate-200 disabled:opacity-50"
                   >
                     Close
                   </button>
@@ -408,11 +407,11 @@ export const EntityCard: Component<{
               >;
             return (
               <div class="flex items-baseline gap-1.5">
-                <span class="text-2xl font-semibold tracking-tight text-white">
+                <span class="text-2xl font-normal tracking-tight text-slate-900 tabular-nums">
                   {String(st().value)}
                 </span>
                 <Show when={st().unit}>
-                  <span class="text-xs font-medium text-slate-400">
+                  <span class="text-xs font-normal text-slate-500">
                     {st().unit}
                   </span>
                 </Show>
@@ -433,8 +432,8 @@ export const EntityCard: Component<{
               <span
                 class={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
                   st().active
-                    ? "bg-amber-500/20 text-amber-300"
-                    : "bg-slate-800 text-slate-400"
+                    ? "bg-amber-100 text-amber-800"
+                    : "bg-slate-100 text-slate-600"
                 }`}
               >
                 {st().active ? "Detected / Active" : "Clear"}
@@ -453,7 +452,7 @@ export const EntityCard: Component<{
               >;
             return (
               <div class="flex items-center justify-between gap-2">
-                <div class="truncate text-xs text-slate-300">
+                <div class="truncate text-xs text-slate-600">
                   {st().title || st().state}
                 </div>
                 <button
@@ -464,7 +463,7 @@ export const EntityCard: Component<{
                       st().state === "playing" ? "pause" : "play",
                     )
                   }
-                  class="rounded-lg bg-slate-800 px-3 py-1 text-xs font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+                  class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-50"
                 >
                   {st().state === "playing" ? "Pause" : "Play"}
                 </button>
@@ -479,7 +478,7 @@ export const EntityCard: Component<{
             type="button"
             disabled={busy() || isOffline()}
             onClick={() => void sendCommand("press")}
-            class="w-full rounded-lg bg-slate-800 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+            class="w-full rounded-lg bg-slate-100 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-50"
           >
             Press
           </button>
@@ -494,7 +493,7 @@ export const EntityCard: Component<{
                 { domain: "custom" }
               >;
             return (
-              <div class="text-sm font-medium text-slate-200">{st().state}</div>
+              <div class="text-sm font-medium text-slate-800">{st().state}</div>
             );
           })()}
         </Show>
