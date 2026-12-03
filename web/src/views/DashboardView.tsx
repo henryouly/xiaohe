@@ -120,7 +120,7 @@ export const DashboardView: Component = () => {
           <Show
             when={entity()}
             fallback={
-              <div class="h-full rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 p-5 text-xs text-slate-500">
+              <div class="h-full rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-xs text-slate-400">
                 Entity <span class="font-mono">{widget.entity_id}</span> is
                 unavailable or hidden by area permissions.
               </div>
@@ -144,111 +144,116 @@ export const DashboardView: Component = () => {
   };
 
   return (
-    <div class="space-y-6">
-      {/* Header */}
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-2xl font-semibold text-white">Dashboard</h1>
-          <p class="text-sm text-slate-400">
-            {widgets().length} widget{widgets().length === 1 ? "" : "s"} ·{" "}
-            {onlineCount()}/{totalEntities()} entities online
-            <Show when={saving()}>
-              <span class="ml-2 text-xs text-emerald-400">Saving…</span>
-            </Show>
-          </p>
-        </div>
-
-        <Show when={store.isAdmin()}>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={openAddModal}
-              class="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
-            >
-              + Add Widget
-            </button>
-            <button
-              type="button"
-              onClick={() => setEditMode((v) => !v)}
-              class={`rounded-lg border px-3.5 py-2 text-xs font-medium transition ${
-                editMode()
-                  ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-300"
-                  : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
-              }`}
-            >
-              {editMode() ? "Done" : "Customize"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAreasModalOpen(true)}
-              class="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs font-medium text-slate-400 transition hover:border-slate-700 hover:text-slate-200"
-            >
-              Areas
-            </button>
+    <div class="min-h-full">
+      {/* Clean White Top Header Bar ("Home") */}
+      <div class="sticky top-0 z-10 border-b border-slate-200/90 bg-white px-6 py-3.5">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <div class="flex items-baseline gap-3">
+            <h1 class="text-xl font-normal tracking-tight text-slate-900">
+              Home
+            </h1>
+            <span class="text-xs text-slate-400">
+              {onlineCount()}/{totalEntities()} online
+              <Show when={saving()}>
+                <span class="ml-2 text-[#44739e]">Saving…</span>
+              </Show>
+            </span>
           </div>
-        </Show>
+
+          <Show when={store.isAdmin()}>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={openAddModal}
+                class="rounded-lg bg-[#44739e] px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#365f85]"
+              >
+                + Add Widget
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditMode((v) => !v)}
+                class={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                  editMode()
+                    ? "border-[#44739e] bg-sky-50 text-[#2b5b84]"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                {editMode() ? "Done" : "Customize"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAreasModalOpen(true)}
+                class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+              >
+                Areas
+              </button>
+            </div>
+          </Show>
+        </div>
       </div>
 
-      {/* Widget Grid */}
-      <Show
-        when={!loading()}
-        fallback={
-          <div class="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-10 text-center text-sm text-slate-400">
-            Loading dashboard layout…
-          </div>
-        }
-      >
+      {/* Card Grid Canvas */}
+      <div class="mx-auto max-w-6xl px-4 py-5 md:px-6 md:py-6">
         <Show
-          when={widgets().length > 0}
+          when={!loading()}
           fallback={
-            <div class="rounded-2xl border border-dashed border-slate-800 p-12 text-center space-y-3">
-              <div class="text-sm text-slate-300">
-                Your dashboard has no widgets yet.
-              </div>
-              <Show when={store.isAdmin()}>
-                <button
-                  type="button"
-                  onClick={openAddModal}
-                  class="rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
-                >
-                  + Add Your First Widget
-                </button>
-              </Show>
+            <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">
+              Loading dashboard layout…
             </div>
           }
         >
-          <div class="grid grid-cols-1 gap-5 md:grid-cols-6 lg:grid-cols-12">
-            <For each={widgets()}>
-              {(widget, idx) => (
-                <WidgetFrame
-                  size={widget.size}
-                  editing={editMode() && store.isAdmin()}
-                  canMovePrev={idx() > 0}
-                  canMoveNext={idx() < widgets().length - 1}
-                  onMovePrev={() =>
-                    void persistWidgets(moveWidget(widgets(), widget.id, -1))
-                  }
-                  onMoveNext={() =>
-                    void persistWidgets(moveWidget(widgets(), widget.id, 1))
-                  }
-                  onCycleSize={() =>
-                    void persistWidgets(cycleWidgetSize(widgets(), widget.id))
-                  }
-                  onEdit={() => openEditModal(widget)}
-                  onRemove={() =>
-                    void persistWidgets(
-                      removeWidget(widgets(), widget.id),
-                      "Widget removed",
-                    )
-                  }
-                >
-                  {renderWidgetBody(widget)}
-                </WidgetFrame>
-              )}
-            </For>
-          </div>
+          <Show
+            when={widgets().length > 0}
+            fallback={
+              <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-3">
+                <div class="text-sm text-slate-500">
+                  Your dashboard has no cards yet.
+                </div>
+                <Show when={store.isAdmin()}>
+                  <button
+                    type="button"
+                    onClick={openAddModal}
+                    class="rounded-lg bg-[#44739e] px-4 py-2 text-xs font-medium text-white hover:bg-[#365f85]"
+                  >
+                    + Add Your First Widget
+                  </button>
+                </Show>
+              </div>
+            }
+          >
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12 items-start">
+              <For each={widgets()}>
+                {(widget, idx) => (
+                  <WidgetFrame
+                    size={widget.size}
+                    editing={editMode() && store.isAdmin()}
+                    canMovePrev={idx() > 0}
+                    canMoveNext={idx() < widgets().length - 1}
+                    onMovePrev={() =>
+                      void persistWidgets(moveWidget(widgets(), widget.id, -1))
+                    }
+                    onMoveNext={() =>
+                      void persistWidgets(moveWidget(widgets(), widget.id, 1))
+                    }
+                    onCycleSize={() =>
+                      void persistWidgets(cycleWidgetSize(widgets(), widget.id))
+                    }
+                    onEdit={() => openEditModal(widget)}
+                    onRemove={() =>
+                      void persistWidgets(
+                        removeWidget(widgets(), widget.id),
+                        "Widget removed",
+                      )
+                    }
+                  >
+                    {renderWidgetBody(widget)}
+                  </WidgetFrame>
+                )}
+              </For>
+            </div>
+          </Show>
         </Show>
-      </Show>
+      </div>
 
       <AddWidgetModal
         open={modalOpen()}

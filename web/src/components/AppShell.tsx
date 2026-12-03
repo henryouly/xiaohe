@@ -129,8 +129,16 @@ export const AppShell: ParentComponent = (props) => {
       </header>
 
       {/* Main Content */}
-      <main class="flex-1 overflow-y-auto px-4 py-5 pb-24 md:px-8 md:py-7 md:pb-8">
-        <div class="mx-auto max-w-6xl">{props.children}</div>
+      <main
+        class={`flex-1 overflow-y-auto pb-24 md:pb-8 ${
+          location.pathname === "/"
+            ? "bg-[#f5f6f8] text-slate-900"
+            : "px-4 py-5 md:px-8 md:py-7"
+        }`}
+      >
+        <div class={location.pathname === "/" ? "w-full" : "mx-auto max-w-6xl"}>
+          {props.children}
+        </div>
       </main>
 
       {/* Mobile Bottom Nav */}

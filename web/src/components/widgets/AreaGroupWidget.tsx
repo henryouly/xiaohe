@@ -45,13 +45,13 @@ export const AreaGroupWidget: Component<{ config: AreaGroupWidgetConfig }> = (
     if (props.config.title) return props.config.title;
     const fixed = fixedAreaId();
     if (fixed) return areaNameById().get(fixed) ?? fixed;
-    return "Devices & Sensors";
+    return "Devices & Controls";
   };
 
   return (
-    <div class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-5 space-y-5">
+    <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs text-slate-900 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="text-sm font-semibold text-white">{heading()}</div>
+        <div class="text-sm font-semibold text-slate-900">{heading()}</div>
         <Show when={!fixedAreaId()}>
           <div class="flex flex-wrap gap-1.5">
             <button
@@ -59,8 +59,8 @@ export const AreaGroupWidget: Component<{ config: AreaGroupWidgetConfig }> = (
               onClick={() => setSelectedArea("__all__")}
               class={`rounded-full px-3 py-1 text-xs font-medium transition ${
                 selectedArea() === "__all__"
-                  ? "bg-emerald-500 text-slate-950"
-                  : "bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700"
+                  ? "bg-[#44739e] text-white"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
               All ({entityList().length})
@@ -72,8 +72,8 @@ export const AreaGroupWidget: Component<{ config: AreaGroupWidgetConfig }> = (
                   onClick={() => setSelectedArea(area.area_id)}
                   class={`rounded-full px-3 py-1 text-xs font-medium transition ${
                     selectedArea() === area.area_id
-                      ? "bg-emerald-500 text-slate-950"
-                      : "bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700"
+                      ? "bg-[#44739e] text-white"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                 >
                   {area.name} ({area.entity_count})
@@ -87,7 +87,7 @@ export const AreaGroupWidget: Component<{ config: AreaGroupWidgetConfig }> = (
       <Show
         when={groupedEntities().length > 0}
         fallback={
-          <div class="rounded-xl border border-dashed border-slate-800 p-8 text-center text-xs text-slate-400">
+          <div class="rounded-xl border border-dashed border-slate-200 p-8 text-center text-xs text-slate-400">
             No entities available in this area yet.
           </div>
         }
@@ -103,7 +103,7 @@ export const AreaGroupWidget: Component<{ config: AreaGroupWidgetConfig }> = (
                       : areaNameById().get(areaKey) ?? areaKey}
                   </h3>
                 </Show>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                   <For each={list}>
                     {(entity) => <EntityCard entity={entity} />}
                   </For>

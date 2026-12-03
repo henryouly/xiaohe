@@ -7,6 +7,7 @@ import {
   cycleWidgetSize,
   filterEntitiesForList,
   formatEntityStateSummary,
+  formatRelativeTime,
   moveWidget,
   removeWidget,
   updateWidget,
@@ -130,4 +131,12 @@ test("buildSparklineGeometry generates valid SVG paths and stats", () => {
   assert.equal(geom.latest, 15);
   assert.ok(geom.linePath.startsWith("M 0 "));
   assert.ok(geom.areaPath.endsWith("Z"));
+});
+
+test("formatRelativeTime formats seconds, minutes, hours, and days", () => {
+  const now = 1_700_000_000;
+  assert.equal(formatRelativeTime(now - 10, now), "Just now");
+  assert.equal(formatRelativeTime(now - 540, now), "9 minutes ago");
+  assert.equal(formatRelativeTime(now - 8 * 3600, now), "8 hours ago");
+  assert.equal(formatRelativeTime(now - 2 * 86400, now), "2 days ago");
 });
